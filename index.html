@@ -161,13 +161,32 @@ select option{background:var(--solid);color:var(--ink)}
 .mat-head{font-size:12px;color:var(--muted);letter-spacing:.06em}
 .price-head{display:grid;grid-template-columns:1fr 72px 72px auto;gap:8px;font-size:12px;color:var(--muted);letter-spacing:.06em}
 .sel-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:14px}
-.sel-list li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--gold-line);padding:4px 0}
+.sel-list li{display:grid;grid-template-columns:minmax(0,1fr) auto 72px;gap:10px;align-items:center;border-bottom:1px dashed var(--gold-line);padding:4px 0}
+.sel-list li b{text-align:right}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--gold-line);border-radius:999px;background:var(--solid)}
+.qty button{border:0;background:none;width:30px;height:28px;font-size:16px;color:var(--gold-deep);padding:0}
+.qty em{font-style:normal;min-width:26px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
 .sel-list li b{font-weight:500;color:var(--gold-deep);font-variant-numeric:tabular-nums}
 .sel-sub{font-size:12px;color:var(--muted);letter-spacing:.06em;margin-top:4px}
 .preset-card{border:1px solid var(--gold-line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--glass)}
 .preset-card .ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .preset-card .ph b{font-family:var(--display);letter-spacing:.1em}
 .preset-card .ph small{color:var(--gold-deep);font-variant-numeric:tabular-nums}
+.who-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.who-line b{margin-right:2px;letter-spacing:.06em}
+.ibox{display:inline-block;font-size:12px;padding:1px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--solid);line-height:1.6}
+.ibox.bless{border-color:var(--gold);color:var(--gold-deep);background:var(--gold-faint)}
+.ibox.owe{border-color:var(--warn);color:var(--warn)}
+.ibox.pay{border-style:dashed}
+.entry.has-more{cursor:pointer}
+.entry .more{grid-column:1/-1;font-size:13px;color:var(--ink);background:var(--gold-faint);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}
+.entry .hint{font-size:11px;color:var(--gold-deep);margin-left:6px;letter-spacing:.06em}
+.notes-list{display:flex;flex-direction:column;gap:8px}
+.note-card{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.note-card>*{position:relative;z-index:1}
+.note-card .top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.note-card .txt{font-size:14px;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+.note-card .txt.empty-note{color:var(--muted);font-size:12px}
 .item-card{border:1px solid var(--gold-line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--glass)}
 .add-card{border-style:dashed}
 .item-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
@@ -246,6 +265,10 @@ button,.acc-head,.chips button{touch-action:manipulation;-webkit-user-select:non
 .admin-sum b{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
 .admin-sum .big{grid-column:1/-1;text-align:center;padding:20px 16px;background:linear-gradient(180deg,var(--gold-faint),transparent 80%),var(--solid)}
 .admin-sum .big b{font-size:34px;color:var(--gold-deep)}
+.admin-sum .trial{grid-column:1/-1}
+.admin-sum .trial small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.admin-sum .paybox{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.admin-sum .paybox[hidden]{display:none}
 .admin-sum .net b{color:var(--leaf)}.admin-sum .owe b{color:var(--warn)}.admin-sum .owe{grid-column:1/-1}
 #viewAdmin .note{margin:8px 4px 0}
 #viewLife{display:flex;flex-direction:column;gap:24px}#viewLife[hidden]{display:none}
@@ -413,6 +436,8 @@ button,.acc-head,.chips button{touch-action:manipulation;-webkit-user-select:non
         <div><span>香品成本</span><b id="aCost">0</b></div>
         <div class="net"><span>淨賺</span><b id="aNet">0</b></div>
         <div class="owe" id="aOweBox" hidden><span>還沒收</span><b id="aOwe">0</b></div>
+        <div class="trial"><span>體驗諮詢客人</span><b id="aTrial">0</b><small id="aTrialSub"></small></div>
+        <div class="paybox" id="aPay"></div>
       </div>
     </section>
     <section>
@@ -423,6 +448,10 @@ button,.acc-head,.chips button{touch-action:manipulation;-webkit-user-select:non
     <section>
       <div class="sess-head"><h2>祈福場次</h2><button type="button" class="glassbtn ghost" id="btnNewSess">＋ 新增場次</button></div>
       <div id="prepDays"></div>
+    </section>
+    <section>
+      <h2>祈福客人與備註</h2>
+      <div class="notes-list" id="noteList"></div>
     </section>
   </div>
 
@@ -520,11 +549,8 @@ button,.acc-head,.chips button{touch-action:manipulation;-webkit-user-select:non
   <div id="viewBook">
   <div class="hero">
     <div class="stat main framed"><svg class="mark" viewBox="18 12 160 316" aria-hidden="true"><use href="#tulipArt"/></svg><div class="k">已收收入</div><div class="v" id="sIncome">0<small>元</small></div></div>
-    <div class="stat framed"><div class="k">接了幾位（人次）</div><div class="v" id="sCount">0<small>位</small></div></div>
-    <div class="stat framed"><div class="k">不同客人</div><div class="v" id="sPeople">0<small>人</small></div></div>
     <div class="stat owe framed" id="oweBox" hidden><div class="k">還沒收的錢</div><div class="v" id="sOwe">0<small>元</small></div></div>
-    <div class="stat net framed"><div class="k">淨賺（扣掉成本）</div><div class="v" id="sNet">0<small>元</small></div></div>
-    <div class="stat framed" id="avgBox"><div class="k">平均每位</div><div class="v" id="sAvg">0<small>元</small></div></div>
+    <div class="stat net framed" id="netBox"><div class="k">淨賺（扣掉成本）</div><div class="v" id="sNet">0<small>元</small></div></div>
   </div>
 
   <section>
@@ -571,6 +597,14 @@ button,.acc-head,.chips button{touch-action:manipulation;-webkit-user-select:non
       <label>收款狀態
         <select id="fPaid"><option value="1">已收</option><option value="0">還沒收</option></select>
       </label>
+    </div>
+    <div>
+      <label style="margin-bottom:6px">付款方式</label>
+      <div class="seg2 seg3" id="fPay" role="group" aria-label="付款方式">
+        <button type="button" data-pay="匯款" aria-pressed="false">匯款</button>
+        <button type="button" data-pay="現金" aria-pressed="false">現金</button>
+        <button type="button" data-pay="SHOPLINE" aria-pressed="false">SHOPLINE</button>
+      </div>
     </div>
     <label id="costWrap">成本（祈福會照材料自動算，也可以自己改）<input type="number" id="fCost" inputmode="numeric" min="0" step="1" placeholder="0"></label>
     <label>備註（問什麼、從哪裡來…）<input type="text" id="fNote" maxlength="120" placeholder="例如：問復合，IG 來的"></label>
@@ -732,7 +766,7 @@ function normSettings(d){d=d||{};const bless=[...(d.bless||DEFAULT_SETTINGS.bles
 let settings=JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
 let records=[]; let sessions=[]; let db=null, col=null, setRef=null, sessCol=null, localMode=false;
 const now=new Date(); let year=now.getFullYear(), month=now.getMonth()+1, mode="m";
-let editingId=null, pendingDelete=null, loaded=false;
+let editingId=null, pendingDelete=null, loaded=false; const openNotes=new Set();
 const $=id=>document.getElementById(id);
 const fmt=n=>(Math.round((+n||0)*10)/10).toLocaleString("zh-TW",{maximumFractionDigits:1});
 const pad=n=>String(n).padStart(2,"0");
@@ -828,6 +862,10 @@ function renderAdmin(list){
   const bless=list.filter(r=>BLESS_ITEMS.test(r.item||"")),blessPaid=bless.filter(r=>r.paid!==false);
   const total=sum(paid),bi=Math.round(paid.reduce((s,r)=>s+splitRec(r).filter(x=>x.bless).reduce((t,x)=>t+x.a,0),0)),cost=paid.reduce((s,r)=>s+(+r.cost||0),0),owe=sum(unpaid);
   $("aTotal").textContent=fmt(total)+" 元";$("aBless").textContent=fmt(bi);$("aConsult").textContent=fmt(total-bi);
+  {const pb=$("aPay");const by={};paid.forEach(r=>{const k=r.pay||"沒選";by[k]=(by[k]||0)+(+r.amount||0)});const ks=["匯款","現金","SHOPLINE","沒選"].filter(k=>by[k]);
+    pb.hidden=!ks.length||(ks.length===1&&ks[0]==="沒選");pb.textContent="";ks.forEach(k=>{const d=document.createElement("span");d.textContent=`${k} ${fmt(by[k])}`;pb.appendChild(d)})}
+  {let paidT=0,freeT=0;list.forEach(r=>recItems(r).forEach(i=>{if(/體驗/.test(i.name)){if(/免費/.test(i.name)||+i.price===0&&!/199/.test(i.name))freeT++;else paidT++}}));
+    $("aTrial").textContent=(paidT+freeT)+" 位";$("aTrialSub").textContent=`付費 ${paidT} 位・免費 ${freeT} 位`}
   $("aCost").textContent=fmt(cost);$("aNet").textContent=fmt(total-cost);$("aOwe").textContent=fmt(owe);$("aOweBox").hidden=owe<=0;
   // incense totals across every blessing in the period, paid or not, since all of them must be prepared
   const tot={};bless.forEach(r=>Object.entries(getMats(r)).forEach(([k,v])=>tot[k]=(tot[k]||0)+(+v||0)));
@@ -840,6 +878,19 @@ function renderAdmin(list){
     const u=document.createElement("div");u.className="sub2";u.style.color="var(--muted)";u.textContent=`單價 ${fmt(m.price)} 元`;row.querySelector(".n").appendChild(u);pr.appendChild(row)});
   if(mats.length){const row=document.createElement("div");row.className="row prep-total";row.innerHTML=`<div class="n">香品合計</div><div class="c">${bless.reduce((n,r)=>n+splitRec(r).filter(x=>x.bless).length,0)} 件祈福</div><div class="a">${fmt(grand)} 元</div>`;pr.appendChild(row)}
   $("prepNote").textContent=bless.length?"包含還沒收錢的祈福，因為一樣要準備香品。":"";
+  // every blessing client in the period, with items, payment and note, so their details are in one place
+  const nl=$("noteList");nl.textContent="";
+  if(!bless.length)nl.innerHTML='<div class="empty framed"><b>這段期間還沒有祈福客人</b>記祈福時寫的備註會整理在這裡。</div>';
+  bless.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(r=>{const c=document.createElement("div");c.className="note-card framed";
+    const top=document.createElement("div");top.className="top";const dt=new Date((r.date||"")+"T00:00");
+    const sx=r.sessionId&&sessions.find(x=>x.id===r.sessionId);top.innerHTML="<span></span><span></span>";
+    top.children[0].textContent=`${dt.getMonth()+1}/${dt.getDate()} 記${sx?"・"+sessLabel(sx):""}`;top.children[1].textContent=`${fmt(r.amount)} 元`;c.appendChild(top);
+    const w=document.createElement("div");w.className="who-line";const nm=document.createElement("b");nm.textContent=r.name||"（沒填暱稱）";w.appendChild(nm);
+    if(r.ig){const a=document.createElement("a");a.className="ibox";a.href="https://www.instagram.com/"+encodeURIComponent(r.ig.replace(/^@/,""))+"/";a.target="_blank";a.rel="noopener";a.textContent=r.ig;w.appendChild(a)}
+    itemCounts(recItems(r).map(i=>i.name)).forEach(([n,k])=>{const b=document.createElement("span");b.className="ibox"+(isBless(n)?" bless":"");b.textContent=k>1?`${n} ×${k}`:n;w.appendChild(b)});
+    if(r.pay){const b=document.createElement("span");b.className="ibox pay";b.textContent=r.pay;w.appendChild(b)}
+    if(r.paid===false){const b=document.createElement("span");b.className="ibox owe";b.textContent="還沒收";w.appendChild(b)}
+    c.appendChild(w);const t=document.createElement("div");t.className="txt"+(r.note?"":" empty-note");t.textContent=r.note||"沒有備註";c.appendChild(t);nl.appendChild(c)});
   // one card per blessing session the user created, plus blessings not yet placed in a session
   const box=$("prepDays");box.textContent="";
   const allBless=records.filter(r=>BLESS_ITEMS.test(r.item||""));
@@ -856,7 +907,10 @@ function renderAdmin(list){
     rs.forEach(r=>{const m=getMats(r);Object.entries(m).forEach(([k,v])=>tot[k]=(tot[k]||0)+(+v||0));
       cost+=settings.materials.reduce((s2,x)=>s2+(+m[x.name]||0)*(+x.price||0),0);
       if(r.paid===false)owe+=(+r.amount||0);else inc+=(+r.amount||0);
-      const li=document.createElement("li");const t=document.createElement("span");t.textContent=`${r.name||"（沒填暱稱）"}・${r.item}${r.paid===false?"（還沒收）":""}`;
+      const li=document.createElement("li");const t=document.createElement("span");t.className="who-line";
+      const nm=document.createElement("b");nm.textContent=r.name||"（沒填暱稱）";t.appendChild(nm);
+      itemCounts(recItems(r).map(i=>i.name)).forEach(([n,c])=>{const b=document.createElement("span");b.className="ibox"+(isBless(n)?" bless":"");b.textContent=c>1?`${n} ×${c}`:n;t.appendChild(b)});
+      if(r.paid===false){const w=document.createElement("span");w.className="ibox owe";w.textContent="還沒收";t.appendChild(w)}
       const sm=document.createElement("small");sm.textContent=Object.entries(m).map(([k,v])=>`${k} ${v}`).join("、")||"沒有設定香品";li.append(t,sm);ul.appendChild(li)});
     if(!rs.length){const li=document.createElement("li");li.innerHTML='<small>還沒有客人排進這一場，記祈福時選這個場次就會出現。</small>';ul.appendChild(li)}
     c.appendChild(ul);
@@ -888,12 +942,10 @@ function render(){
   const income=paid.reduce((s,r)=>s+(+r.amount||0),0), owe=unpaid.reduce((s,r)=>s+(+r.amount||0),0);
   const people=new Set(list.map(r=>(r.name||"").trim()).filter(Boolean)).size;
   $("sIncome").innerHTML=fmt(income)+"<small>元</small>";
-  $("sCount").innerHTML=list.length+"<small>位</small>";
-  $("sPeople").innerHTML=people+"<small>人</small>";
-  $("sOwe").innerHTML=fmt(owe)+"<small>元</small>"; $("oweBox").hidden=owe<=0;
+  $("sOwe").innerHTML=fmt(owe)+"<small>元</small>"; $("oweBox").hidden=owe<=0; $("netBox").style.gridColumn=owe>0?"":"1/-1";
   const cost=paid.reduce((s,r)=>s+(+r.cost||0),0);
   $("sNet").innerHTML=fmt(income-cost)+"<small>元</small>";
-  $("sAvg").innerHTML=fmt(paid.length?income/paid.length:0)+"<small>元</small>"; $("avgBox").hidden=owe>0;
+
 
   // items
   const byItem={}; list.forEach(r=>splitRec(r).forEach(x=>{const k=x.name;(byItem[k]=byItem[k]||{c:0,a:0,k:0}).c++; if(r.paid!==false){byItem[k].a+=x.a;byItem[k].k+=x.k}}));
@@ -935,7 +987,10 @@ function render(){
     if(r.bless){const t=document.createElement("span");t.className="pill tag";t.style.marginLeft="6px";t.textContent=r.bless;meta.appendChild(t)}
     if(r.mats&&Object.keys(r.mats).length){const mm=document.createElement("div");mm.textContent=Object.entries(r.mats).map(([k,v])=>`${k}×${v}`).join("、");meta.appendChild(mm)}
     if(+r.cost>0){const c=document.createElement("div");c.textContent=`成本 ${fmt(r.cost)}・淨賺 ${fmt((+r.amount||0)-(+r.cost||0))} 元`;meta.appendChild(c)}
-    if(r.note){const n=document.createElement("div");n.textContent=r.note;meta.appendChild(n)}
+    if(r.pay){const t=document.createElement("span");t.className="ibox pay";t.style.marginLeft="6px";t.textContent=r.pay;meta.appendChild(t)}
+    if(r.note){e.classList.add("has-more");const h=document.createElement("span");h.className="hint";h.textContent=openNotes.has(r.id)?"▴ 收起備註":"▾ 看備註";meta.appendChild(h);
+      if(openNotes.has(r.id)){const n=document.createElement("div");n.className="more";n.textContent=r.note;e.appendChild(n)}
+      e.onclick=ev=>{if(ev.target.closest("button,a"))return;openNotes.has(r.id)?openNotes.delete(r.id):openNotes.add(r.id);render()}}
     const acts=e.querySelector(".acts");
     const p=document.createElement("button");p.type="button";p.className="pill "+(r.paid===false?"unpaid":"paid");
     p.textContent=r.paid===false?"還沒收・點一下改已收":"已收";p.title="切換收款狀態";
@@ -953,7 +1008,9 @@ function render(){
 
 /* ---------- form ---------- */
 let fItem="", fBless="", matQty={}, fSel=[], amtManual=false;
-function syncSel(){fItem=fSel.join("＋")}
+function itemLabel(names){const c={},o=[];names.forEach(n=>{if(!(n in c)){c[n]=0;o.push(n)}c[n]++});return o.map(n=>c[n]>1?`${n}×${c[n]}`:n).join("＋")}
+function itemCounts(names){const c={},o=[];names.forEach(n=>{if(!(n in c)){c[n]=0;o.push(n)}c[n]++});return o.map(n=>[n,c[n]])}
+function syncSel(){fItem=itemLabel(fSel)}
 function matCost(){return Math.round(settings.materials.reduce((s,m)=>s+(+matQty[m.name]||0)*(+m.price||0),0)*10)/10}
 function drawMats(){
   const box=$("mats");box.textContent="";
@@ -980,8 +1037,10 @@ function drawCard(){
   const c=document.getElementById("icCost");if(!c)return;
   c.textContent=fmt(cost);$("icAmt").textContent=fmt(amt);$("icNet").textContent=fmt(amt-cost);
 }
-function pickItem(o){
-  const i=fSel.indexOf(o);if(i>-1)fSel.splice(i,1);else fSel.push(o);syncSel();
+function pickItem(o,delta){
+  // tapping a tile adds it; the detail list's − and ＋ change how many times it is counted
+  if(delta===-1){const i=fSel.lastIndexOf(o);if(i>-1)fSel.splice(i,1)}else if(delta===1||!fSel.includes(o))fSel.push(o);else{fSel=fSel.filter(n=>n!==o)}
+  syncSel();
   // amount: sum of the chosen items' prices, unless typed by hand
   if(!amtManual){const ps=fSel.map(n=>(settings.items.find(x=>x.name===n)||{}).price);const known=ps.filter(v=>v!=null&&v!=="");$("fAmount").value=known.length?known.reduce((s,v)=>s+(+v),0):""}
   // incense: add up every chosen blessing's preset
@@ -1004,9 +1063,12 @@ function drawPicker(){
     host.appendChild(row)});
   // one detail panel listing everything chosen for this client
   if(fSel.length){const d=document.createElement("div");d.className="detail";
-    d.innerHTML='<div class="dn"><span>這位客人做了</span><small>可以複選，再點一次取消</small></div><ul class="sel-list"></ul>';
-    const ul=d.querySelector(".sel-list");fSel.forEach(n=>{const it=settings.items.find(x=>x.name===n)||{};const li=document.createElement("li");
-      li.innerHTML='<span></span><b></b>';li.children[0].textContent=n;li.children[1].textContent=it.price===0?"免費":(it.price!=null&&it.price!==""?fmt(it.price)+" 元":"自訂");ul.appendChild(li)});
+    d.innerHTML='<div class="dn"><span>這位客人做了</span><small>同一項做兩次就按＋</small></div><ul class="sel-list"></ul>';
+    const ul=d.querySelector(".sel-list");itemCounts(fSel).forEach(([n,c])=>{const it=settings.items.find(x=>x.name===n)||{};const li=document.createElement("li");
+      li.innerHTML='<span></span><span class="qty"><button type="button" aria-label="少一次">−</button><em></em><button type="button" aria-label="多一次">＋</button></span><b></b>';
+      li.children[0].textContent=n;li.querySelector("em").textContent="×"+c;
+      li.querySelector("b").textContent=it.price===0?"免費":(it.price!=null&&it.price!==""?fmt(it.price*c)+" 元":"自訂");
+      const [dn,up]=li.querySelectorAll(".qty button");dn.onclick=()=>pickItem(n,-1);up.onclick=()=>pickItem(n,1);ul.appendChild(li)});
     if(isBless(fItem)){const x=document.createElement("div");x.innerHTML='<div class="sel-sub">香品（照祈福項目自動加總，可以再調）</div><div id="mats"></div><div class="mats-total" id="matSum"></div><div class="acc-sum"><div><span>成本</span><b id="icCost">0</b></div><div><span>收費</span><b id="icAmt">0</b></div><div class="net"><span>淨賺</span><b id="icNet">0</b></div></div>';while(x.firstChild)d.appendChild(x.firstChild)}
     host.appendChild(d)}
   const sel=host.querySelector('.tile[aria-pressed="true"]');if(sel)sel.scrollIntoView({block:"nearest",inline:"nearest"});
@@ -1040,10 +1102,13 @@ $("sessForm").addEventListener("submit",async e=>{e.preventDefault();
   const x={date:$("sDate").value,name:$("sName").value.trim(),note:$("sNote").value.trim()};if(editingSess)x.id=editingSess.id;
   $("sSave").disabled=true;try{const id=await saveSession(x);$("sessBg").hidden=true;toast(editingSess?"場次已修改":"場次加好了");
     if(sessFromForm){fillSessions(id);$("fSession").value=id}}catch(err){toast("沒存成功，請再試一次")}finally{$("sSave").disabled=false}});
+let fPay="";
+function setPay(v){fPay=v;document.querySelectorAll("#fPay [data-pay]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pay===v))}
+document.querySelectorAll("#fPay [data-pay]").forEach(b=>b.onclick=()=>setPay(fPay===b.dataset.pay?"":b.dataset.pay));
 function openForm(r){
   editingId=r?r.id:null; $("formTitle").textContent=r?"修改紀錄":"記一筆";
   $("fDate").value=r?r.date:(mode==="m"&&(year!==now.getFullYear()||month!==now.getMonth()+1)?`${year}-${pad(month)}-01`:todayStr());
-  $("fName").value=r?r.name||"":""; $("fIg").value=r?r.ig||"":""; $("fPaid").value=r&&r.paid===false?"0":"1"; $("fNote").value=r?r.note||"":"";
+  $("fName").value=r?r.name||"":""; $("fIg").value=r?r.ig||"":""; $("fPaid").value=r&&r.paid===false?"0":"1"; setPay(r?r.pay||"":""); $("fNote").value=r?r.note||"":"";
   if(r){fSel=Array.isArray(r.items)&&r.items.length?r.items.map(i=>i.name):(r.item?[r.item]:[]);syncSel();fBless=r.bless||"";matQty=r.mats?Object.assign({},r.mats):{};$("fAmount").value=r.amount;$("fCost").value=r.cost?r.cost:"";amtManual=true}
   else{fSel=[];syncSel();fBless="";matQty={};$("fAmount").value="";$("fCost").value="";amtManual=false}
   drawPicker();fillSessions(r?r.sessionId||"":(()=>{const t=todayStr();const n=sessions.slice().sort((a,b)=>a.date.localeCompare(b.date)).find(x=>x.date>=t);return n?n.id:""})());syncSessWrap();$("addBg").hidden=false;
@@ -1054,7 +1119,7 @@ $("addBg").onclick=e=>{if(e.target.id==="addBg")$("addBg").hidden=true};
 $("addForm").addEventListener("submit",async e=>{
   e.preventDefault();
   if(!fItem){toast("請先選一個項目");return}
-  const rec={date:$("fDate").value,name:$("fName").value.trim(),ig:(()=>{const v=$("fIg").value.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/[/?].*$/,"").replace(/^@+/,"");return v?"@"+v:""})(),item:fItem,items:fSel.map(n=>{const it=settings.items.find(x=>x.name===n)||{};return{name:n,price:+it.price||0}}),bless:fBless||"",amount:Math.max(0,Math.round(+$("fAmount").value||0)),cost:Math.max(0,Math.round((+$("fCost").value||0)*10)/10),mats:BLESS_ITEMS.test(fItem)?Object.fromEntries(Object.entries(matQty).filter(([k,v])=>+v>0)):{},paid:$("fPaid").value==="1",sessionId:BLESS_ITEMS.test(fItem)?$("fSession").value:"",note:$("fNote").value.trim(),updatedAt:new Date().toISOString()};
+  const rec={date:$("fDate").value,name:$("fName").value.trim(),ig:(()=>{const v=$("fIg").value.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/[/?].*$/,"").replace(/^@+/,"");return v?"@"+v:""})(),item:fItem,items:fSel.map(n=>{const it=settings.items.find(x=>x.name===n)||{};return{name:n,price:+it.price||0}}),bless:fBless||"",amount:Math.max(0,Math.round(+$("fAmount").value||0)),cost:Math.max(0,Math.round((+$("fCost").value||0)*10)/10),mats:BLESS_ITEMS.test(fItem)?Object.fromEntries(Object.entries(matQty).filter(([k,v])=>+v>0)):{},paid:$("fPaid").value==="1",pay:fPay,sessionId:BLESS_ITEMS.test(fItem)?$("fSession").value:"",note:$("fNote").value.trim(),updatedAt:new Date().toISOString()};
   if(editingId)rec.id=editingId;
   $("fSave").disabled=true;
   try{await saveRecord(rec);$("addBg").hidden=true;toast(editingId?"已修改":"記好了");
