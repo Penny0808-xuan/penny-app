@@ -219,7 +219,7 @@ select option{background:var(--solid);color:var(--ink)}
 /* accordion item picker */
 .tiles{display:flex;flex-direction:column;gap:6px}
 .tile-group{font-size:12px;color:var(--gold-deep);letter-spacing:.2em;margin:2px 2px 0}
-.tile-row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tile-row{display:flex;flex-wrap:wrap;gap:8px;padding:2px 2px 6px}
 .tile-row::-webkit-scrollbar{display:none}
 .tile{flex:0 0 auto;min-width:92px;scroll-snap-align:start;border:1px solid var(--gold-line);background:var(--glass);border-radius:16px;padding:10px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
 .tile .tn{font-size:15px;letter-spacing:.06em;white-space:nowrap}
