@@ -984,7 +984,6 @@ function render(){
     e.querySelector(".who").textContent=r.name||"（沒填暱稱）";
     if(r.ig){const a=document.createElement("a");a.className="ig";a.href="https://www.instagram.com/"+encodeURIComponent(r.ig.replace(/^@/,""))+"/";a.target="_blank";a.rel="noopener";a.textContent=r.ig;e.querySelector(".who").appendChild(a)}
     const meta=e.querySelector(".meta"); meta.textContent=r.item||""; if(r.sessionId){const sx=sessions.find(x=>x.id===r.sessionId);if(sx){const t=document.createElement("span");t.className="pill tag";t.style.marginLeft="6px";t.textContent=sessLabel(sx);meta.appendChild(t)}}
-    if(r.bless){const t=document.createElement("span");t.className="pill tag";t.style.marginLeft="6px";t.textContent=r.bless;meta.appendChild(t)}
     if(r.mats&&Object.keys(r.mats).length){const mm=document.createElement("div");mm.textContent=Object.entries(r.mats).map(([k,v])=>`${k}×${v}`).join("、");meta.appendChild(mm)}
     if(+r.cost>0){const c=document.createElement("div");c.textContent=`成本 ${fmt(r.cost)}・淨賺 ${fmt((+r.amount||0)-(+r.cost||0))} 元`;meta.appendChild(c)}
     if(r.pay){const t=document.createElement("span");t.className="ibox pay";t.style.marginLeft="6px";t.textContent=r.pay;meta.appendChild(t)}
